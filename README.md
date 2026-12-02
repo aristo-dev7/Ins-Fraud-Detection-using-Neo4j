@@ -60,10 +60,14 @@ Generated data and outputs are excluded from Git.
 
 ## Use the public carclaims dataset
 
-Place the downloaded CSV in the project root as `carclaims.csv`. The importer
-expects the public vehicle-claims format, including `PolicyNumber`,
-`RepNumber`, and `FraudFound` columns (`Yes`/`No` labels). The policy number is
-used only as a claim identifier and is excluded from model features.
+Download the **Vehicle Insurance Fraud Detection** dataset from
+[Kaggle](https://www.kaggle.com/datasets/khusheekapoor/vehicle-insurance-fraud-detection)
+and place its CSV in the project root as `carclaims.csv`. The importer expects
+the vehicle-claims format, including `PolicyNumber`, `RepNumber`, and
+`FraudFound` columns (`Yes`/`No` labels). `PolicyNumber` is used only as a
+claim identifier and excluded from model features. The downloaded dataset is
+ignored by Git and is not included in this repository; check its source's
+license and terms before using or redistributing it.
 
 Run the labeled benchmark evaluation:
 
@@ -87,16 +91,21 @@ is a review signal, not proof of wrongdoing.
 
 ## Neo4j integration
 
-Start a Neo4j instance (local or hosted), then configure its connection
-credentials. You can copy `.env.example` to `.env` and update the values, or
-export the variables directly:
+Start a Neo4j instance (local or hosted). For Aura, copy the **Connection URI**
+and database name from the instance's connection details; the Aura project-page
+URL is not the driver URI. Copy `.env.example` to `.env` and set your own
+connection details, or export the variables directly:
 
 ```text
-NEO4J_URI=bolt://localhost:7687
+NEO4J_URI=neo4j+s://<your-instance-id>.databases.neo4j.io
 NEO4J_USERNAME=neo4j
-NEO4J_PASSWORD=your-password
-NEO4J_DATABASE=neo4j
+NEO4J_PASSWORD=your-database-password
+NEO4J_DATABASE=your-database-name
 ```
+
+For local Neo4j Desktop, use the Bolt URI and database name shown by your
+instance (commonly `bolt://localhost:7687` and `neo4j`). Never commit `.env` or
+paste credentials into source files.
 
 Load the generated claims and query for suspicious graph patterns:
 
@@ -136,8 +145,26 @@ project summary. Use representative, authorized data and assess precision,
 recall, false-positive rates, and leakage risks before drawing operational
 conclusions.
 
-With the included CSV, seed `42`, and the default 25% holdout, one local run
+With the downloaded CSV, seed `42`, and the default 25% holdout, one local run
 reported 91.1% accuracy, 24.1% precision, and 22.9% recall for the fraud class.
 The low fraud recall is important: accuracy alone hides how many labeled fraud
-claims the baseline misses. Results can vary with library versions and should
-not be treated as operational validation.
+claims the baseline misses. The result was measured on the local copy of the
+public benchmark and may vary with library versions; it should not be treated
+as operational validation.
+
+## Upload to GitHub
+
+The `.gitignore` excludes local credentials, the downloaded `carclaims.csv`,
+generated reports/databases, Conda/virtual environments, and Python build
+artifacts. Before pushing, review what Git will include:
+
+```bash
+git status --short
+git check-ignore -v .env carclaims.csv data/output/claims.csv
+git diff --check
+```
+
+Stage and review the intended source/documentation files, then commit and push
+using your normal GitHub workflow. Do not force-add ignored credentials,
+datasets, or generated output. The public benchmark must be downloaded
+separately by each user.

@@ -1,2 +1,0 @@
-[console_scripts]
-insurance-fraud = insurance_fraud.cli:main
