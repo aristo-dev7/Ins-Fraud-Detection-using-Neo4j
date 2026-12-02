@@ -1,0 +1,13 @@
+.env
+.conda/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+data/generated/
+data/output/
+data/carclaims-output/
+/carclaims.csv
+*.db
+*.sqlite
+*.sqlite3
